@@ -45,10 +45,13 @@ draw_forest <- function(recipe){
     theme$legend$label <- parse_label(theme$legend$label)
   }
 
-  # The default reference line follows the axis scale
+  # The default reference line follows the axis scale; coerce logical NA
+  # (e.g. ref_line = NA) to numeric for downstream axis helpers
   ref_line <- recipe$ref_line
   if(is.null(ref_line))
     ref_line <- default_ref_line(x_trans)
+  else
+    ref_line <- as.numeric(ref_line)
 
   args_ci <- names(formals(fn_ci))
   args_summary <- names(formals(fn_summary))
@@ -111,6 +114,19 @@ draw_forest <- function(recipe){
   }
 
   check_log_values(est, lower, upper, ref_line, vert_line, xlim, x_trans, gp_list)
+
+  # Arrows anchor to the reference line, so skip columns where it is omitted
+  skip_arrow <- has_arrow & is.na(ref_line)
+  if(any(skip_arrow)){
+    if(length(ci_column) == 1)
+      warning("`ref_line` is `NA`, arrow labels will be ignored.")
+    else
+      warning("`ref_line` is `NA` on ",
+              if(sum(skip_arrow) > 1) "columns " else "column ",
+              paste(ci_column[skip_arrow], collapse = ", "),
+              ", arrow labels will be ignored.")
+    has_arrow[skip_arrow] <- FALSE
+  }
 
   axis <- axis_values(xlim, ticks_at, ticks_minor, ticks_digits, x_trans,
                       ref_line, lower, upper, gp_list, ci_column)
@@ -291,7 +307,7 @@ check_log_values <- function(est, lower, upper, ref_line, vert_line, xlim, x_tra
         checks_ill <- c(any(unlist(est[sel_num]) <= 0, na.rm = TRUE),
               any(unlist(lower[sel_num]) <= 0, na.rm = TRUE),
               any(unlist(upper[sel_num]) <= 0, na.rm = TRUE),
-              (any(ref_line[i] <= 0)),
+              (any(ref_line[i] <= 0, na.rm = TRUE)),
               (any(unlist(vert_line[[i]]) <= 0, na.rm = TRUE)),
               (any(unlist(xlim[[i]]) < 0)))
         zeros <- c("est", "lower", "upper", "ref_line", "vline", "xlim")
@@ -597,19 +613,20 @@ add_axis_grobs <- function(gt, data, ci_column, xlim, ticks_at, ticks_minor, tic
   for(j in ci_column){
     idx <- which(ci_column == j)
     # Add reference line
-    gt <- gtable_add_grob(gt,
-                          make_vline(x = ref_line[idx],
-                                         gp = theme$refline,
-                                         xlim = xlim[[idx]],
-                                         x_trans = x_trans[idx],
-                                         nrow = nrow(data)),
-                          t = 2,
-                          l = j,
-                          b = tot_row, r = j,
-                          # Make sure reference line is below the whisker
-                          z = max(gt$layout$z[grepl("core-", gt$layout$name)]),
-                          clip = "off",
-                          name = paste0("ref.line-", j))
+    if(!is.na(ref_line[idx]))
+      gt <- gtable_add_grob(gt,
+                            make_vline(x = ref_line[idx],
+                                           gp = theme$refline,
+                                           xlim = xlim[[idx]],
+                                           x_trans = x_trans[idx],
+                                           nrow = nrow(data)),
+                            t = 2,
+                            l = j,
+                            b = tot_row, r = j,
+                            # Make sure reference line is below the whisker
+                            z = max(gt$layout$z[grepl("core-", gt$layout$name)]),
+                            clip = "off",
+                            name = paste0("ref.line-", j))
 
     # Add the X-axis
     gt <- gtable_add_grob(gt, x_axis[[idx]],

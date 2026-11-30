@@ -24,8 +24,9 @@ upper values are used.}
 
 \item{ref_line}{X-axis coordinates of the reference line, the value of no
 effect. If \code{NULL} (default), it is 1 if the x-axis is on a log scale
-(see \code{\link{set_xaxis}}) and 0 otherwise. Provide an atomic vector if
-different reference line for each \code{ci_column} is desired.}
+(see \code{\link{set_xaxis}}) and 0 otherwise. Set to \code{NA} to omit the
+reference line. Provide an atomic vector if different reference line for
+each \code{ci_column} is desired.}
 
 \item{ticks_at}{Tick mark positions. By default, ticks are computed
 automatically: \code{\link[base]{pretty}} for linear axes and a decade-aware

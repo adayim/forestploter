@@ -67,8 +67,13 @@ check_errors <- function(data,
   if(!is.null(is_summary) && !is.logical(is_summary))
     stop("is_summary must be a logical vector.")
 
-  # Check ref_line, `NULL` follows the scale of the x-axis
-  if(!is.null(ref_line) && (!is.numeric(ref_line) || !length(ref_line) %in% c(1, length(ci_column))))
-    stop("ref_line should be of length 1 or the same length as ci_column.")
+  # Check ref_line, `NULL` follows the scale of the x-axis, `NA` omits it
+  if(!is.null(ref_line)){
+    if(!length(ref_line) %in% c(1, length(ci_column)))
+      stop("ref_line should be of length 1 or the same length as ci_column.")
+
+    if(!is.numeric(ref_line) && !(is.logical(ref_line) && all(is.na(ref_line))))
+      stop("ref_line must be numeric or NA.")
+  }
 
 }

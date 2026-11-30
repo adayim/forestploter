@@ -61,7 +61,7 @@ make_xaxis <- function(at,
                   name = "label")
 
   if(!is.null(xlab)){
-    if(xlab_gp$just != "refline"){
+    if(xlab_gp$just != "refline" || is.na(x0)){
       x_pos <- unit(0.5, "npc")
     }else{
       x_pos <- unit(x0, "native")

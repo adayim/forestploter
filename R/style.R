@@ -42,6 +42,7 @@
 #' @param xlab X-axis labels.
 #' @param xlab_adjust Align the x-axis labels to the reference line
 #' \code{"refline"} (default) or to the center of the x-axis \code{"center"}.
+#' Centered when \code{ref_line} of \code{\link{forest}} is \code{NA}.
 #' @param title Title.
 #' @param title_just The justification of the title, \code{"left"} (default),
 #' \code{"right"} or \code{"center"}.

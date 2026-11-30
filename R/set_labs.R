@@ -25,6 +25,8 @@
 #' @param arrow Labels for the arrows under the x-axis, a vector of length two
 #' (left and right). A list with one pair of labels for each CI column gives
 #' different arrows to the columns, \code{NA} leaves a column without arrows.
+#' Arrows are not drawn when \code{ref_line} of \code{\link{forest}} is
+#' \code{NA}.
 #' @param legend_title Title of the legend of a grouped forest plot, the
 #' default is "Group".
 #' @param legend_labels Legend labels, one for each group. Defaults to
