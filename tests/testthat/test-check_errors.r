@@ -64,6 +64,38 @@ test_that("check_errors works", {
                       est = dt$est,
                       lower = dt$low,
                       upper = dt$hi,
+                      ref_line = c(NA, NA),
+                      ci_column = 3),
+               "ref_line should be of length 1 or the same length as ci_column.")
+
+  expect_error(forest(dt[,c(1:3, 20:21)],
+                      est = dt$est,
+                      lower = dt$low,
+                      upper = dt$hi,
+                      ref_line = TRUE,
+                      ci_column = 3),
+               "ref_line must be numeric or NA.")
+
+  expect_error(forest(dt[,c(1:3, 20:21)],
+                      est = dt$est,
+                      lower = dt$low,
+                      upper = dt$hi,
+                      ref_line = c(TRUE, NA),
+                      ci_column = c(3, 5)),
+               "ref_line must be numeric or NA.")
+
+  expect_error(forest(dt[,c(1:3, 20:21)],
+                      est = dt$est,
+                      lower = dt$low,
+                      upper = dt$hi,
+                      ref_line = "1",
+                      ci_column = 3),
+               "ref_line must be numeric or NA.")
+
+  expect_error(forest(dt[,c(1:3, 20:21)],
+                      est = dt$est,
+                      lower = dt$low,
+                      upper = dt$hi,
                       ref_line = 1,
                       x_trans = c("log", "none"),
                       ci_column = 3),

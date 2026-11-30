@@ -73,7 +73,8 @@ vectors with one value for each line.}
 \item{xlab}{X-axis labels.}
 
 \item{xlab_adjust}{Align the x-axis labels to the reference line
-\code{"refline"} (default) or to the center of the x-axis \code{"center"}.}
+\code{"refline"} (default) or to the center of the x-axis \code{"center"}.
+Centered when \code{ref_line} of \code{\link{forest}} is \code{NA}.}
 
 \item{title}{Title.}
 

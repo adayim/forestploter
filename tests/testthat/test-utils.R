@@ -38,6 +38,17 @@ test_that("Check make_xlim", {
   expect_equal(xlm, c(log(min(dt$low, na.rm = TRUE)),
                       log(max(dt$hi, na.rm = TRUE))))
 
+  # NA ref_line does not stretch limits to 0 or 1
+  expect_equal(make_xlim(lower = list(c(0.7, 0.75)),
+                         upper = list(c(0.85, 0.9)),
+                         ref_line = NA),
+               c(0.7, 0.9))
+  expect_equal(make_xlim(lower = list(c(2, 3)),
+                         upper = list(c(4, 5)),
+                         ref_line = NA,
+                         x_trans = "log"),
+               log(c(2, 5)))
+
 })
 
 
@@ -91,6 +102,21 @@ test_that("make_ticks: log2 with refline anchors the reference value", {
                     refline = 1,
                     x_trans = "log2")
   expect_true(0 %in% round(out, 6))   # log2(1) == 0 must be present
+})
+
+
+test_that("make_ticks: log2 with NA refline omits reference anchor", {
+  out_ref <- make_ticks(at = NULL,
+                        xlim = log2(c(0.5, 8)),
+                        refline = 3,
+                        x_trans = "log2")
+  out_na <- make_ticks(at = NULL,
+                       xlim = log2(c(0.5, 8)),
+                       refline = NA_real_,
+                       x_trans = "log2")
+  expect_true(log2(3) %in% out_ref)
+  expect_false(log2(3) %in% out_na)
+  expect_true(all(is.finite(out_na)))
 })
 
 

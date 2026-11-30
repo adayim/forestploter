@@ -43,8 +43,9 @@ they are outside \code{0.1} to \code{2}.}
 
 \item{ref_line}{X-axis coordinates of the reference line, the value of no
 effect. If \code{NULL} (default), it is 1 if the x-axis is on a log scale
-(see \code{\link{set_xaxis}}) and 0 otherwise. Provide an atomic vector if
-different reference line for each \code{ci_column} is desired.}
+(see \code{\link{set_xaxis}}) and 0 otherwise. Set to \code{NA} to omit the
+reference line. Provide an atomic vector if different reference line for
+each \code{ci_column} is desired.}
 
 \item{ci_column}{Column number of the data the CI will be displayed.}
 

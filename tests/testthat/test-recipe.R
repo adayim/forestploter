@@ -440,3 +440,90 @@ test_that("Size warnings are given when drawn and rebuilt plots warn again", {
   expect_no_warning(draw_null(edit_plot(p, row = 1, gp = gpar(col = "red"))))
   expect_warning(draw_null(set_labs(p, title = "Title")), "outside the usual range")
 })
+
+
+test_that("ref_line = NA omits the reference line and handles axis, xlab and arrows", {
+
+  # Single-column plot with no reference line
+  p <- forest(dt[, c(1:3, 19)],
+              est = dt$est,
+              lower = dt$low,
+              upper = dt$hi,
+              ci_column = 4,
+              ref_line = NA)
+  expect_false("ref.line-4" %in% p$layout$name)
+  expect_no_error(draw_null(p))
+
+  # Remains omitted on log scale and still allows extra vline
+  g_log <- p |>
+    set_xaxis(x_trans = "log", vline = 1.5)
+  expect_false("ref.line-4" %in% g_log$layout$name)
+  expect_true("vert.line-4" %in% g_log$layout$name)
+  expect_no_error(draw_null(g_log))
+
+  # xlab centers on the axis even under default xlab_adjust = "refline"
+  g_lab <- set_labs(p, xlab = "Proportion")
+  xaxis <- g_lab$grobs[[which(g_lab$layout$name == "xaxis-4")]]
+  expect_equal(xaxis$children$xlab$x, unit(0.5, "npc"))
+
+  # Arrow labels are skipped with a warning when ref_line is NA
+  expect_warning(g_arr <- set_labs(p, arrow = c("L", "R")),
+                 "`ref_line` is `NA`, arrow labels will be ignored")
+  expect_false("arrow-4" %in% g_arr$layout$name)
+  expect_identical(nrow(g_arr), nrow(p))
+  expect_no_error(draw_null(g_arr))
+
+  # Works with fit layout
+  p_fit <- forest(dt[, c(1:3, 19)],
+                  est = dt$est,
+                  lower = dt$low,
+                  upper = dt$hi,
+                  ci_column = 4,
+                  ref_line = NA,
+                  style = forest_style(fit = "width"))
+  expect_no_error(draw_null(p_fit))
+
+  # Mixed vector for multiple CI columns: ref.line and arrows kept where non-NA
+  p_mix <- forest(dt[, c(1, 19, 20)],
+                  est = list(dt$est_gp1, dt$est_gp2),
+                  lower = list(dt$low_gp1, dt$low_gp2),
+                  upper = list(dt$hi_gp1, dt$hi_gp2),
+                  ci_column = c(2, 3),
+                  ref_line = c(1, NA))
+  expect_true("ref.line-2" %in% p_mix$layout$name)
+  expect_false("ref.line-3" %in% p_mix$layout$name)
+
+  expect_warning(g_mix <- set_labs(p_mix, arrow = c("L", "R")),
+                 "`ref_line` is `NA` on column 3, arrow labels will be ignored")
+  expect_true("arrow-2" %in% g_mix$layout$name)
+  expect_false("arrow-3" %in% g_mix$layout$name)
+  expect_no_error(draw_null(g_mix))
+
+  # No warning when arrow is explicitly omitted for the NA ref_line column
+  expect_no_warning(g_mix_ok <- set_labs(p_mix, arrow = list(c("L", "R"), NA)))
+  expect_true("arrow-2" %in% g_mix_ok$layout$name)
+  expect_false("arrow-3" %in% g_mix_ok$layout$name)
+
+  # Multiple CI columns all NA
+  p_all_na <- forest(dt[, c(1, 19, 20)],
+                     est = list(dt$est_gp1, dt$est_gp2),
+                     lower = list(dt$low_gp1, dt$low_gp2),
+                     upper = list(dt$hi_gp1, dt$hi_gp2),
+                     ci_column = c(2, 3),
+                     ref_line = c(NA, NA))
+  expect_false(any(c("ref.line-2", "ref.line-3") %in% p_all_na$layout$name))
+  expect_no_error(draw_null(p_all_na))
+
+  # Scalar NA recycled across multiple CI columns
+  p_scalar_na <- forest(dt[, c(1, 19, 20)],
+                        est = list(dt$est_gp1, dt$est_gp2),
+                        lower = list(dt$low_gp1, dt$low_gp2),
+                        upper = list(dt$hi_gp1, dt$hi_gp2),
+                        ci_column = c(2, 3),
+                        ref_line = NA)
+  expect_false(any(c("ref.line-2", "ref.line-3") %in% p_scalar_na$layout$name))
+  expect_warning(g_scalar_arr <- set_labs(p_scalar_na, arrow = c("L", "R")),
+                 "`ref_line` is `NA` on columns 2, 3, arrow labels will be ignored")
+  expect_false(any(c("arrow-2", "arrow-3") %in% g_scalar_arr$layout$name))
+  expect_identical(nrow(g_scalar_arr), nrow(p_scalar_na))
+})
