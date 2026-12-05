@@ -343,10 +343,16 @@ axis_values <- function(xlim, ticks_at, ticks_minor, ticks_digits, x_trans,
                x_trans = x_trans[i])
   })
 
-  # ticks digits auto calculation if missing
+  # Tick labels use the original scale, even when the coordinates are logged.
   for(i in seq_along(ci_column)){
-    if(is.null(ticks_digits[[i]]))
-      ticks_digits[[i]] <- as.integer(count_zeros(ticks_at[[i]]))
+    if(is.null(ticks_digits[[i]])){
+      values <- xscale(ticks_at[[i]], scale = x_trans[i], type = "inv")
+      gaps <- diff(sort(unique(values)))
+      spacing_digits <- if(length(gaps)) ceiling(-log10(min(gaps))) else 0
+      # Ignore rounding noise from inverting the coordinate transform.
+      value_digits <- count_zeros(signif(values, digits = 15))
+      ticks_digits[[i]] <- as.integer(max(value_digits, spacing_digits))
+    }
   }
 
   list(xlim = xlim,

@@ -76,8 +76,11 @@ make_ticks <- function(at = NULL,
       # Anchor the reference line as a tick when it sits inside the range —
       # forest readers rely on the value at refline being explicitly labeled.
       if(is.finite(refline) && refline > 0 &&
-         refline >= range_orig[1] && refline <= range_orig[2])
-        ticks_orig <- sort(unique(c(ticks_orig, refline)))
+         refline >= range_orig[1] && refline <= range_orig[2]){
+        # An automatic tick can match the anchor within rounding error.
+        same_tick <- abs(ticks_orig / refline - 1) <= 4 * .Machine$double.eps
+        ticks_orig <- sort(c(ticks_orig[!same_tick], refline))
+      }
 
       ticks_at <- xscale(ticks_orig, scale = x_trans, type = "scale")
     }
