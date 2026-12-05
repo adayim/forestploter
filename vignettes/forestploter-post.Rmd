@@ -124,6 +124,26 @@ g
 
 For text alignment: - `hjust = unit(0, "npc")` and `x = unit(0, "npc")` align text to the left. - `hjust = unit(0.5, "npc")` and `x = unit(0.5, "npc")` center-align text. - `hjust = unit(1, "npc")` and `x = unit(0.9, "npc")` align text to the right.
 
+## Adjusting Row Heights and Column Widths
+
+The finished plot stores its table dimensions as grid units. Its `core-fg` layout entries identify the data cells after accounting for the header and outer padding. This example gives the data rows a uniform height of at least 7 mm and widens the confidence interval column.
+
+```{r resize-metaplot}
+sized <- g
+body <- sized$layout[sized$layout$name == "core-fg", ]
+rows <- sort(unique(body$t))
+columns <- sort(unique(body$l))
+
+row_mm <- convertHeight(sized$heights[rows], "mm", valueOnly = TRUE)
+column_mm <- convertWidth(sized$widths[columns], "mm", valueOnly = TRUE)
+sized$heights[rows] <- unit(rep(max(7, row_mm), length(rows)), "mm")
+sized$widths[columns[8]] <- unit(column_mm[8] + 6, "mm")
+
+get_wh(sized, unit = "in")
+```
+
+Finish building the plot before editing these dimensions. Use the default `fit = "none"` to draw the plot at the specified dimensions, and use the updated `get_wh()` values when saving. For a more compact table, reduce `base_size` or the second component of `core = list(padding = unit(c(4, 3), "mm"))` in `forest_style()` before editing.
+
 ## Adding and Inserting Text
 
 In this step, we will add text to the header and display the total number of events from the data.
