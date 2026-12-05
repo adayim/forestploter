@@ -164,6 +164,46 @@ test_that("Plots are not built again once edited or changed", {
 })
 
 
+test_that("automatic tick labels distinguish neighboring values", {
+  limits <- c(1.25, 1.275)
+  for(scale in c("none", "log10")){
+    p <- forest(data.frame(CI = ""), est = mean(limits),
+                lower = limits[1], upper = limits[2], ci_column = 1,
+                ref_line = limits[1]) |>
+      set_xaxis(x_trans = scale)
+
+    axis <- p$grobs[[which(p$layout$name == "xaxis-1")]]
+    labels <- axis$children$label
+    ticks <- make_ticks(xlim = xscale(limits, scale),
+                        refline = limits[1], x_trans = scale)
+    expect_identical(anyDuplicated(labels$label), 0L)
+    expect_equal(as.numeric(labels$x), ticks, tolerance = 1e-12)
+    expect_equal(as.numeric(labels$label), xscale(ticks, scale, "inv"),
+                 tolerance = 1e-12)
+  }
+})
+
+test_that("explicit label precision does not round tick positions", {
+  p <- forest(data.frame(CI = ""), est = 1.26, lower = 1.25,
+              upper = 1.27, ci_column = 1, ref_line = 1.25) |>
+    set_xaxis(ticks_at = c(1.252, 1.264), ticks_minor = 1.257,
+              ticks_digits = 2L)
+
+  axis <- p$grobs[[which(p$layout$name == "xaxis-1")]]
+  expect_identical(axis$children$label$label, c("1.25", "1.26"))
+  expect_equal(as.numeric(axis$children$label$x), c(1.252, 1.264))
+  expect_equal(sort(as.numeric(axis$children$tick$x0)), c(1.252, 1.257, 1.264))
+})
+
+test_that("log scales label the reference value once", {
+  p <- forest(data.frame(CI = ""), est = 0.7, lower = 0.25,
+              upper = 1.2, ref_line = 0.3, ci_column = 1) |>
+    set_xaxis(x_trans = "log10")
+
+  axis <- p$grobs[[which(p$layout$name == "xaxis-1")]]
+  expect_identical(axis$children$label$label, c("0.3", "0.5", "0.7", "1"))
+})
+
 test_that("Labels are kept, replaced and removed", {
 
   p <- two_col()
